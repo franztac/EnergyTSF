@@ -8,12 +8,28 @@ The framework investigates backbone performance across long horizons alongside t
 
 ## Highlights
 
-* Architectures: GRU, Transformer, and Mamba (State Space Model) implementations for long-horizon multivariate forecasting.
-* Tokenization Schemes: Time-Token (`B × L × V`, temporal steps as tokens) vs. Variate-Token (`B × V × L`, iTransformer-style channel tokens).
-* Datasets: Electricity Load Diagrams (ECL) and Electricity Transformer Temperature (ETTh1).
-* Automated Optimization: Hyperparameter tuning pipelines powered by Optuna with YAML-driven search spaces.
-* Evaluation Scenarios: Standard multivariate horizon mapping (L=96, T=96) and extended lookback evaluation (L=192, T=96).
-* Artifacts & Thesis: Includes complete analytical plots, presentation slides, and the full thesis manuscript.
+- **Architectures:** GRU, Transformer, and Mamba (State Space Model) implementations for long-horizon multivariate forecasting.
+- **Tokenization Schemes:** Time-Token (`B × L × V`, temporal steps as tokens) vs. Variate-Token (`B × V × L`, iTransformer-style channel tokens).
+- **Datasets:** Electricity Load Diagrams (ECL, 321 variates) and Electricity Transformer Temperature (ETTh1, 7 variates).
+- **Leakage-Free Data Pipeline:** Chronological train/val/test split followed by train-fitted standardization and sliding-window generation (`stride=1`).
+- **Automated Optimization:** Hyperparameter tuning pipelines powered by Optuna with YAML-driven search spaces.
+- **Evaluation Scenarios:** Standard multivariate horizon mapping (`L=96, T=96`) and extended lookback evaluation (`L=192, T=96`), using direct (one-shot, non-iterative) multi-step forecasting to predict all `T` future steps simultaneously.
+- **Notation:** `B` = batch size, `L` = lookback window, `T` = forecast horizon, `V` = number of variates (channels).
+- **Artifacts & Thesis:** Includes complete analytical plots, presentation slides, and the full thesis manuscript.
+
+---
+
+## Qualitative Forecast Examples (`L=192, T=96`)
+
+Visual comparison of 96-hour test-set predictions across **GRU**, **Transformer**, and **Mamba** under **Variate-Token** (top row) and **Time-Token** (bottom row) representations:
+
+### Electricity Load Diagrams (ECL) Dataset
+![ECL Qualitative Forecasts](assets/figures/ecl_L192_T96_win3272_ablation.png)
+*Single client electricity load channel (1 of 321 variates) across a sample 96-hour test window.*
+
+### Electricity Transformer Temperature (ETTh1) Dataset
+![ETTh1 Qualitative Forecasts](assets/figures/etth1_L192_T96_win1835_ablation.png)
+*Target Oil Temperature (`OT`) channel (1 of 7 variates) across a sample 96-hour test window.*
 
 ---
 
@@ -21,6 +37,8 @@ The framework investigates backbone performance across long horizons alongside t
 
 ```
 EnergyTSF/
+├── assets/
+│   └── figures/             # Qualitative forecast comparison plots for README
 ├── configs/
 │   ├── final_runs/          # Tuned execution configs (L96 & L192)
 │   ├── recap/               # Search space summary reports
@@ -42,9 +60,9 @@ EnergyTSF/
 
 ## Dataset Setup
 
-*** Datasets Source https://github.com/wzhwzhwzh0921/S-D-Mamba/releases/tag/datasets
+Datasets Source: https://github.com/wzhwzhwzh0921/S-D-Mamba/releases/tag/datasets
 
-Extract S-Mamba_datasets.zip and place the files inside data/:
+Extract `S-Mamba_datasets.zip` and place the files inside `data/`:
 
 ```
 data/
@@ -65,19 +83,13 @@ data/
 
 ```bash
 # Clone the repository
-git clone [https://github.com/franztac/EnergyTSF.git](https://github.com/franztac/EnergyTSF.git)
+git clone https://github.com/franztac/EnergyTSF.git
 cd EnergyTSF
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-**Hyperparameter Search:**
-Optuna tuning runs are configured via YAML specs located in `configs/search_spaces/`.
-Open and run `notebooks/optuna_tuning.ipynb` to initiate automated study trials.
-
-**Final Model Training & Evaluation:**
-To execute runs using the optimal configuration profiles, execute `final_run.ipynb` or call the run executor directly using targets in `configs/final_runs/`.
-
-**Visualizations:**
-Comparative figures, error distributions, and lookback impact charts are generated through `windows11/utils/` and stored in `windows11/figures/`.
+- **Hyperparameter Search:** Optuna tuning runs are configured via YAML specs located in `configs/search_spaces/`. Open and run `notebooks/optuna_tuning.ipynb` to initiate automated study trials.
+- **Final Model Training & Evaluation:** To execute runs using the optimal configuration profiles, run `final_run.ipynb` or call the run executor directly using targets in `configs/final_runs/`.
+- **Visualizations:** Comparative figures, error distributions, and lookback impact charts are generated through `windows11/utils/` and stored in `windows11/figures/`.
